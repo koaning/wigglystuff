@@ -11,7 +11,7 @@
 
 import marimo
 
-__generated_with = "0.20.2"
+__generated_with = "0.26.0"
 app = marimo.App(width="medium")
 
 
@@ -20,6 +20,11 @@ def _():
     import marimo as mo
 
     return (mo,)
+
+
+@app.cell
+def _():
+    print("hi")
 
 
 @app.cell
@@ -61,7 +66,6 @@ def _(mo):
 @app.cell
 def _(wrapped):
     wrapped
-    return
 
 
 @app.cell
@@ -83,7 +87,6 @@ def _(alt, amplitude, np, pd, phase, widget):
     )
 
     widget.chart = chart
-    return
 
 
 @app.cell
@@ -91,7 +94,6 @@ def _(mo):
     mo.md("""
     ## Layered chart demo
     """)
-    return
 
 
 @app.cell
@@ -109,7 +111,6 @@ def _(layered_widget, mo):
 @app.cell
 def _(layered_wrapped):
     layered_wrapped
-    return
 
 
 @app.cell
@@ -143,7 +144,6 @@ def _(alt, freq, layered_widget, np, pd):
     )
 
     layered_widget.chart = (_c1 + _c2).properties(width=500, height=400)
-    return
 
 
 @app.cell
