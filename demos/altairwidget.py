@@ -24,7 +24,7 @@ def _():
 
 @app.cell
 def _():
-    print("hi")
+    print("hii")
 
 
 @app.cell
