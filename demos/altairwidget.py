@@ -24,11 +24,6 @@ def _():
 
 @app.cell
 def _():
-    print("hii")
-
-
-@app.cell
-def _():
     import altair as alt
     import numpy as np
     import pandas as pd
