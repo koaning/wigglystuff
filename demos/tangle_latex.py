@@ -18,9 +18,9 @@ def _():
 
     import marimo as mo
 
-    from wigglystuff import ObservablePlot, TangleLatex
+    from wigglystuff import MATH_COLORS, ObservablePlot, TangleLatex
 
-    return ObservablePlot, TangleLatex, math, mo
+    return MATH_COLORS, ObservablePlot, TangleLatex, math, mo
 
 
 @app.cell(hide_code=True)
@@ -345,6 +345,90 @@ def _(ObservablePlot, mo, transform):
         ],
         align="center",
         gap=2,
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## Give a variable its own color
+
+    Wrap any part of the formula in `\red{...}`, `\orange{...}`,
+    `\green{...}`, `\blue{...}` or `\purple{...}`. Each color has a light and
+    a dark shade, and the widget picks the one that matches its theme. The
+    same pairs are available in Python as `MATH_COLORS`, so a draggable
+    number (through its `color`) and a chart can use exactly the color of the
+    symbol they belong to. Below, $\vec{u}$ is red, $\vec{v}$ blue and their sum
+    $\vec{w}$ green, in the formula, the numbers and the chart.
+    """)
+    return
+
+
+@app.cell
+def _(MATH_COLORS, TangleLatex, mo, theme):
+    _entry = {"min_value": -3, "max_value": 3, "step": 0.1, "digits": 1}
+    _red = {"color": MATH_COLORS["red"], **_entry}
+    _blue = {"color": MATH_COLORS["blue"], **_entry}
+    vectors = mo.ui.anywidget(
+        TangleLatex(
+            latex=(
+                r"\red{\vec{u}} = \begin{pmatrix} \tangle{ux} \\ \tangle{uy} \end{pmatrix}"
+                r"\qquad \blue{\vec{v}} = \begin{pmatrix} \tangle{vx} \\ \tangle{vy} \end{pmatrix}"
+                r"\qquad \green{\vec{w}} = \red{\vec{u}} + \blue{\vec{v}}"
+            ),
+            parameters={
+                "ux": {"value": 2, **_red},
+                "uy": {"value": 0.5, **_red},
+                "vx": {"value": 0.5, **_blue},
+                "vy": {"value": 1.5, **_blue},
+            },
+            theme=theme.value,
+        )
+    )
+    return (vectors,)
+
+
+@app.cell(hide_code=True)
+def _(MATH_COLORS, ObservablePlot, mo, theme, vectors):
+    # The chart has no theme of its own, so follow the widget's dropdown.
+    _shade = "dark" if theme.value == "dark" else "light"
+    _v = vectors.values
+    _arrows = [
+        {"x1": 0, "y1": 0, "x2": _v["ux"], "y2": _v["uy"], "color": MATH_COLORS["red"][_shade]},
+        {"x1": _v["ux"], "y1": _v["uy"], "x2": _v["ux"] + _v["vx"], "y2": _v["uy"] + _v["vy"], "color": MATH_COLORS["blue"][_shade]},
+        {"x1": 0, "y1": 0, "x2": _v["ux"] + _v["vx"], "y2": _v["uy"] + _v["vy"], "color": MATH_COLORS["green"][_shade]},
+    ]
+    _plot = ObservablePlot(
+        """
+        Plot.plot({
+            x: { domain: [-6, 6], grid: true },
+            y: { domain: [-6, 6], grid: true },
+            color: { type: "identity" },
+            marks: [
+                Plot.ruleY([0]),
+                Plot.ruleX([0]),
+                Plot.arrow(arrows, { x1: "x1", y1: "y1", x2: "x2", y2: "y2", stroke: "color", strokeWidth: 2.5 }),
+            ],
+        })
+        """,
+        variables={"arrows": _arrows},
+        width=340,
+        height=340,
+    )
+    mo.vstack(
+        [
+            vectors,
+            mo.hstack(
+                [
+                    _plot,
+                    mo.md("Drag the numbers: the red arrow is $\\vec{u}$, the blue one $\\vec{v}$ placed at its tip, and the green one their sum $\\vec{w}$."),
+                ],
+                align="center",
+                gap=2,
+            ),
+        ],
+        gap=1,
     )
     return
 

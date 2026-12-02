@@ -677,6 +677,47 @@ def _(projectile, throw):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
+    ## Give a variable its own color
+
+    The same `\red{...}`, `\orange{...}`, `\green{...}`, `\blue{...}` and
+    `\purple{...}` macros as in TangleLatex work here, in notes too. Give an
+    input one color and keep it in every formula, so the reader can track it
+    across the DAG. FormulaDAG already colors each formula's output (below,
+    $\hat{y}_i$ is blue and $r_i$ orange), so pick other colors for the
+    inputs: here $x_i$ is red and $y_i$ green.
+    """)
+    return
+
+
+@app.cell
+def _(FormulaDAG):
+    FormulaDAG(
+        {
+            "pred": {
+                "tex": r"\hat{y}_i = \tangle{w}\,\red{x_i} + \tangle{b}",
+                "label": "prediction",
+            },
+            "resid": {
+                "tex": r"r_i = \note{data}{\green{y_i}} - \use{pred}",
+                "label": "residual",
+            },
+            "loss": {
+                "tex": r"L = \frac{1}{n}\sum_{i=1}^{n} \use{resid}^2",
+                "label": "mean squared error",
+            },
+        },
+        parameters={
+            "w": {"value": 2, "min_value": -5, "max_value": 5, "step": 0.1, "symbol": "w"},
+            "b": {"value": 1, "min_value": -5, "max_value": 5, "step": 0.1, "symbol": "b"},
+        },
+        notes={"data": r"the measured pairs $(\red{x_i}, \green{y_i})$"},
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
     ## Static artifacts
 
     When the DAG belongs in a doc, blog post or attachment rather than a

@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Added
+
+- `TangleLatex`, `FormulaDAG` and `FormulaAnimation` understand `\red{...}`,
+  `\orange{...}`, `\green{...}`, `\blue{...}` and `\purple{...}` in formulas
+  and note math. Each color has a light and a dark shade and follows the
+  widget's theme. The same pairs are exported as `wigglystuff.MATH_COLORS`, so
+  a draggable number (`color=MATH_COLORS["blue"]`) or a chart can match the
+  symbol it belongs to. The TangleLatex and FormulaDAG demos show it off.
+
 ## [0.6.2] - 2026-11-26
 
 ### Fixed
