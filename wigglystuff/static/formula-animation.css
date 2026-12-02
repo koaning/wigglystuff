@@ -178,3 +178,12 @@
     transition: none;
   }
 }
+
+/* Shared math palette: \red{...} etc. render as .wiggly-math-* spans.
+   light-dark() follows the color-scheme this widget sets for its theme.
+   Keep in step with wigglystuff/math_colors.py. */
+.wiggly-math-red { color: light-dark(#a32b20, #e3796f); }
+.wiggly-math-orange { color: light-dark(#a04f1b, #df7f42); }
+.wiggly-math-green { color: light-dark(#2b6a4e, #44a87b); }
+.wiggly-math-blue { color: light-dark(#1f4acd, #7793ea); }
+.wiggly-math-purple { color: light-dark(#5932ce, #9f88e3); }

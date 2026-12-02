@@ -42,6 +42,7 @@ from .knob import Knob
 from .tangle_latex import TangleLatex
 from .live_edit import LiveEdit, inspect_run
 from .manim_web import ManimWeb
+from .math_colors import MATH_COLORS
 from .matrix import Matrix
 from .midi_button import MidiButton
 from .module_tree import ModuleTreeWidget
@@ -116,6 +117,7 @@ __all__ = [
     "TangleLatex",
     "LiveEdit",
     "ManimWeb",
+    "MATH_COLORS",
     "Matrix",
     "MidiButton",
     "ModuleTreeWidget",

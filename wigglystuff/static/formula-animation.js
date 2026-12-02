@@ -1,6 +1,30 @@
 const KATEX_VERSION = "0.16.11";
 const KATEX_MODULE_URL = `https://cdn.jsdelivr.net/npm/katex@${KATEX_VERSION}/dist/katex.mjs`;
 const KATEX_CSS_URL = `https://cdn.jsdelivr.net/npm/katex@${KATEX_VERSION}/dist/katex.min.css`;
+
+// Shared math palette: \red{...} \orange{...} \green{...} \blue{...} \purple{...}
+// wrap part of a formula in a wiggly-math-* class; the CSS picks the light or
+// dark shade. Keep in step with wigglystuff/math_colors.py.
+const MATH_COLORS = ["red", "orange", "green", "blue", "purple"];
+
+// A fresh object per render: KaTeX writes \gdef definitions into `macros`.
+function mathColorMacros() {
+  const macros = {};
+  for (const name of MATH_COLORS) {
+    macros[`\\${name}`] = `\\htmlClass{wiggly-math-${name}}{#1}`;
+  }
+  return macros;
+}
+
+function katexTrust(context) {
+  if (context.command === "\\htmlData") return true;
+  return context.command === "\\htmlClass" && context.class.startsWith("wiggly-math-");
+}
+
+function katexStrict(code) {
+  return code === "htmlExtension" ? "ignore" : "warn";
+}
+
 let katexPromise = null;
 
 function loadKatex() {
@@ -101,12 +125,16 @@ async function render({ model, el }) {
 
       const formula = document.createElement("div");
       formula.className = "formula-animation__formula";
+      const options = {
+        throwOnError: false,
+        displayMode: true,
+        macros: mathColorMacros(),
+        trust: katexTrust,
+        strict: katexStrict,
+      };
       katex.renderToString
-        ? (formula.innerHTML = katex.renderToString(line.tex, {
-            throwOnError: false,
-            displayMode: true,
-          }))
-        : katex.render(line.tex, formula, { throwOnError: false, displayMode: true });
+        ? (formula.innerHTML = katex.renderToString(line.tex, options))
+        : katex.render(line.tex, formula, options);
 
       const caption = document.createElement("p");
       caption.className = "formula-animation__caption";

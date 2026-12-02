@@ -3,6 +3,30 @@
 const KATEX_VERSION = "0.18.7";
 const KATEX_MODULE_URL = `https://cdn.jsdelivr.net/npm/katex@${KATEX_VERSION}/dist/katex.mjs`;
 const KATEX_CSS_URL = `https://cdn.jsdelivr.net/npm/katex@${KATEX_VERSION}/dist/katex.min.css`;
+
+// Shared math palette: \red{...} \orange{...} \green{...} \blue{...} \purple{...}
+// wrap part of a formula in a wiggly-math-* class; the CSS picks the light or
+// dark shade. Keep in step with wigglystuff/math_colors.py.
+const MATH_COLORS = ["red", "orange", "green", "blue", "purple"];
+
+// A fresh object per render: KaTeX writes \gdef definitions into `macros`.
+function mathColorMacros() {
+  const macros = {};
+  for (const name of MATH_COLORS) {
+    macros[`\\${name}`] = `\\htmlClass{wiggly-math-${name}}{#1}`;
+  }
+  return macros;
+}
+
+function katexTrust(context) {
+  if (context.command === "\\htmlData") return true;
+  return context.command === "\\htmlClass" && context.class.startsWith("wiggly-math-");
+}
+
+function katexStrict(code) {
+  return code === "htmlExtension" ? "ignore" : "warn";
+}
+
 const SVGNS = "http://www.w3.org/2000/svg";
 
 // Note layout, in px.
@@ -51,7 +75,14 @@ function noteHtml(katex, text) {
   return text
     .split(/\$([^$]+)\$/)
     .map((part, i) => {
-      if (i % 2 === 1) return katex.renderToString(part, { throwOnError: false });
+      if (i % 2 === 1) {
+        return katex.renderToString(part, {
+          throwOnError: false,
+          macros: mathColorMacros(),
+          trust: katexTrust,
+          strict: katexStrict,
+        });
+      }
       return escapeHtml(part).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
     })
     .join("");
@@ -236,9 +267,9 @@ async function render({ model, el }) {
       katex.render(source, formulaHost, {
         displayMode: model.get("display_mode"),
         throwOnError: true,
-        macros: { "\\note": "\\htmlData{note=#1}{#2}" },
-        trust: (context) => context.command === "\\htmlData",
-        strict: (errorCode) => (errorCode === "htmlExtension" ? "ignore" : "warn"),
+        macros: { ...mathColorMacros(), "\\note": "\\htmlData{note=#1}{#2}" },
+        trust: katexTrust,
+        strict: katexStrict,
       });
       setError("");
     } catch (error) {
