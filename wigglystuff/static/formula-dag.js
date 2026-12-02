@@ -650,7 +650,6 @@ async function render({ model, el }) {
     const { tex } = parts[id];
     const params = getParameters();
     const values = getValues();
-    const producers = new Set((model.get("routes") || []).map((r) => r[0]));
     const source = cardSource(spec);
     const changed = source !== lastSource[id];
     if (changed) {
@@ -677,11 +676,12 @@ async function render({ model, el }) {
       }
     }
 
-    // Color this formula's output symbol (if anyone uses it), every use of
-    // another formula's output, every number, and every noted part.
+    // Color this formula's output symbol, every use of another formula's
+    // output, every number, and every noted part. A formula nobody uses gets
+    // plain ink from Python unless it has its own `color`.
     const byName = formulasByName();
     const out = tex.querySelector(".katex-html [data-fdag-out]");
-    if (out && producers.has(id)) setColorVars(out, spec.color);
+    if (out) setColorVars(out, spec.color);
     tex.querySelectorAll(".katex-html [data-fdag-use]").forEach((use) => {
       const producer = byName[use.dataset.fdagUse];
       if (producer) setColorVars(use, producer.color);

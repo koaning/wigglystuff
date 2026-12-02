@@ -12,6 +12,9 @@ All notable changes to this project will be documented in this file.
   widget's theme. The same pairs are exported as `wigglystuff.MATH_COLORS`, so
   a draggable number (`color=MATH_COLORS["blue"]`) or a chart can match the
   symbol it belongs to. The TangleLatex and FormulaDAG demos show it off.
+- `FormulaDAG` formulas take a `color` (a CSS string or a light/dark mapping,
+  e.g. `MATH_COLORS["red"]`) that colors the formula's symbol and its arrows
+  instead of the default palette.
 
 ## [0.6.2] - 2026-11-26
 
