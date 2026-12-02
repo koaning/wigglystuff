@@ -61,6 +61,25 @@ def test_synced_formulas_split_the_output_and_list_their_inputs():
     assert by_name["x"]["inputs"] == ["T", "k", "s"]
 
 
+def test_formula_color_overrides_the_producer_palette():
+    from wigglystuff import MATH_COLORS
+
+    widget = FormulaDAG(
+        {
+            "a": {"tex": "a = 1", "color": MATH_COLORS["red"]},
+            "b": {"tex": "b = 2"},
+            "c": {"tex": r"c = \use{a} + \use{b}", "color": "#123456"},
+        }
+    )
+    colors = {f["name"]: f["color"] for f in widget.formulas}
+    assert colors["a"] == MATH_COLORS["red"]
+    assert colors["b"] not in (MATH_COLORS["red"], {"light": "#123456", "dark": "#123456"})
+    assert colors["c"] == {"light": "#123456", "dark": "#123456"}
+    for bad in ("", 3, {"light": "#000"}):
+        with pytest.raises(ValueError, match="color must be"):
+            FormulaDAG({"a": {"tex": "a = 1", "color": bad}})
+
+
 def test_outputs_follow_values_and_committed_outputs_wait_for_the_drag():
     widget = _chain()
     assert widget.outputs == pytest.approx({"vol": 1.0, "d1": 1.0, "x": 2.0})

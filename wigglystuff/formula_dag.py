@@ -147,6 +147,17 @@ def _normalize_formulas(formulas: Mapping[str, Any]) -> list[dict[str, Any]]:
         row = raw.get("row", 0)
         if isinstance(row, bool) or not isinstance(row, int) or row < 0:
             raise ValueError(f"formula {name!r} row must be a non-negative integer.")
+        color = raw.get("color")
+        if isinstance(color, str) and color.strip():
+            color = {"light": color, "dark": color}
+        elif isinstance(color, Mapping) and all(
+            isinstance(color.get(k), str) and color.get(k).strip() for k in ("light", "dark")
+        ):
+            color = {"light": color["light"], "dark": color["dark"]}
+        elif color is not None:
+            raise ValueError(
+                f"formula {name!r} color must be a CSS color string or a light/dark mapping."
+            )
         out.append(
             {
                 "name": name,
@@ -156,6 +167,7 @@ def _normalize_formulas(formulas: Mapping[str, Any]) -> list[dict[str, Any]]:
                 "fn": fn,
                 "digits": digits,
                 "row": row,
+                "color": color,
             }
         )
     return out
@@ -456,7 +468,10 @@ class FormulaDAG(anywidget.AnyWidget):
                 ``committed_outputs`` holds the pre-drag values, like
                 ``committed_values``. By default each formula sits one row
                 below the deepest formula it uses, so formulas that use
-                nothing share the top row. Add ``row`` (0 is the top) to push
+                nothing share the top row. Add ``color`` (a CSS string or
+                ``{"light": ..., "dark": ...}``, e.g. ``MATH_COLORS["red"]``)
+                to give the formula's symbol and arrows that color instead of
+                the default palette. Add ``row`` (0 is the top) to push
                 a formula down to at least that row; the formulas that use it
                 move down with it.
             parameters: Draggable numbers, shared by every formula. Mark one
@@ -506,6 +521,7 @@ class FormulaDAG(anywidget.AnyWidget):
         outputs, output_errors = self._compute(values)
 
         # Producers take palette colors in order; formulas nobody uses stay ink.
+        # A formula's own ``color`` wins over both.
         # The browser expands \use{...} and the output symbol itself, so it can
         # swap in live values while a number they depend on changes.
         producers = [n for n in names if any(src == n for src, _ in edges)]
@@ -527,7 +543,7 @@ class FormulaDAG(anywidget.AnyWidget):
                     "symbol": spec["symbol"],
                     "digits": spec["digits"],
                     "has_fn": spec["fn"] is not None,
-                    "color": colors.get(spec["name"], dict(_PARAM_COLOR)),
+                    "color": spec["color"] or colors.get(spec["name"], dict(_PARAM_COLOR)),
                 }
             )
 

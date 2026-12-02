@@ -2,13 +2,13 @@
 # requires-python = ">=3.11"
 # dependencies = [
 #     "marimo>=0.23.3",
-#     "wigglystuff==0.6.2",
+#     "wigglystuff==0.6.3",
 # ]
 # ///
 
 import marimo
 
-__generated_with = "0.25.2"
+__generated_with = "0.26.0"
 app = marimo.App()
 
 
@@ -18,15 +18,15 @@ def _():
 
     import marimo as mo
 
-    from wigglystuff import MATH_COLORS, ObservablePlot, TangleLatex
+    from wigglystuff import FormulaDAG, MATH_COLORS, ObservablePlot, TangleLatex
 
-    return MATH_COLORS, ObservablePlot, TangleLatex, math, mo
+    return FormulaDAG, MATH_COLORS, ObservablePlot, TangleLatex, math, mo
 
 
 @app.cell(hide_code=True)
 def _(mo):
     theme = mo.ui.dropdown(
-        options=["auto", "light", "dark"], value="light", label="Widget theme"
+        options=["auto", "light", "dark"], value="auto", label="Widget theme"
     )
     mo.vstack(
         [
@@ -121,7 +121,6 @@ def _(ObservablePlot, mo, numbers):
         align="center",
         gap=2,
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -214,7 +213,6 @@ def _(ObservablePlot, math, mo, symbols):
         align="center",
         gap=2,
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -227,7 +225,6 @@ def _(mo):
     from before the drag. When you let go, the two match again. Drag a number
     below and watch the rows split.
     """)
-    return
 
 
 @app.cell
@@ -259,7 +256,6 @@ def _(line, mo):
         ],
         gap=1,
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -272,7 +268,6 @@ def _(mo):
     draggable number. Drag the entries to warp the unit square; it turns red
     when the determinant goes negative and the square flips over.
     """)
-    return
 
 
 @app.cell
@@ -346,7 +341,6 @@ def _(ObservablePlot, mo, transform):
         align="center",
         gap=2,
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -354,34 +348,51 @@ def _(mo):
     mo.md(r"""
     ## Give a variable its own color
 
-    Wrap any part of the formula in `\red{...}`, `\orange{...}`,
-    `\green{...}`, `\blue{...}` or `\purple{...}`. Each color has a light and
-    a dark shade, and the widget picks the one that matches its theme. The
-    same pairs are available in Python as `MATH_COLORS`, so a draggable
-    number (through its `color`) and a chart can use exactly the color of the
-    symbol they belong to. Below, $\vec{u}$ is red, $\vec{v}$ blue and their sum
-    $\vec{w}$ green, in the formula, the numbers and the chart.
+    Wrap any part of a formula in `\red{...}`, `\orange{...}`, `\green{...}`,
+    `\blue{...}` or `\purple{...}`. Each color has a light and a dark shade,
+    and the widget picks the one that matches its theme. The same pairs are
+    available in Python as `MATH_COLORS`, so a draggable number (through its
+    `color`) and a chart can use exactly the color of the symbol they belong to.
+
+    Once formulas start building on each other, it helps to *show* how. That
+    is what [FormulaDAG](https://koaning.github.io/wigglystuff/reference/formula-dag/)
+    is for: the same `\tangle{...}` numbers as TangleLatex, but spread over
+    several formulas, with an arrow wherever one uses another through
+    `\use{name}`. A formula's `color` sets its symbol and its arrows. Below,
+    $\vec{u}$ is red, $\vec{v}$ blue and their sum $\vec{w}$ green: in the
+    formulas, the numbers, the arrows and the chart.
     """)
-    return
 
 
 @app.cell
-def _(MATH_COLORS, TangleLatex, mo, theme):
+def _(FormulaDAG, MATH_COLORS, mo, theme):
     _entry = {"min_value": -3, "max_value": 3, "step": 0.1, "digits": 1}
     _red = {"color": MATH_COLORS["red"], **_entry}
     _blue = {"color": MATH_COLORS["blue"], **_entry}
     vectors = mo.ui.anywidget(
-        TangleLatex(
-            latex=(
-                r"\red{\vec{u}} = \begin{pmatrix} \tangle{ux} \\ \tangle{uy} \end{pmatrix}"
-                r"\qquad \blue{\vec{v}} = \begin{pmatrix} \tangle{vx} \\ \tangle{vy} \end{pmatrix}"
-                r"\qquad \green{\vec{w}} = \red{\vec{u}} + \blue{\vec{v}}"
-            ),
+        FormulaDAG(
+            {
+                "u": {
+                    "tex": r"\vec{u} = \begin{pmatrix} \tangle{ux} \\ \tangle{uy} \end{pmatrix}",
+                    "label": "first vector",
+                    "color": MATH_COLORS["red"],
+                },
+                "v": {
+                    "tex": r"\vec{v} = \begin{pmatrix} \tangle{vx} \\ \tangle{vy} \end{pmatrix}",
+                    "label": "second vector",
+                    "color": MATH_COLORS["blue"],
+                },
+                "w": {
+                    "tex": r"\vec{w} = \use{u} + \use{v}",
+                    "label": "their sum",
+                    "color": MATH_COLORS["green"],
+                },
+            },
             parameters={
-                "ux": {"value": 2, **_red},
-                "uy": {"value": 0.5, **_red},
-                "vx": {"value": 0.5, **_blue},
-                "vy": {"value": 1.5, **_blue},
+                "ux": {"value": 3, **_red},
+                "uy": {"value": 1, **_red},
+                "vx": {"value": 1, **_blue},
+                "vy": {"value": 2.5, **_blue},
             },
             theme=theme.value,
         )
@@ -389,32 +400,82 @@ def _(MATH_COLORS, TangleLatex, mo, theme):
     return (vectors,)
 
 
-@app.cell(hide_code=True)
+@app.cell
+def _(theme):
+    theme
+
+
+@app.cell(hide_code=True, expand_output=True)
 def _(MATH_COLORS, ObservablePlot, mo, theme, vectors):
-    # The chart has no theme of its own, so follow the widget's dropdown.
-    _shade = "dark" if theme.value == "dark" else "light"
     _v = vectors.values
+    _u = (_v["ux"], _v["uy"])
+    _vv = (_v["vx"], _v["vy"])
+    _w = (_u[0] + _vv[0], _u[1] + _vv[1])
+    # Solid arrows from the origin; dashed copies close the parallelogram.
     _arrows = [
-        {"x1": 0, "y1": 0, "x2": _v["ux"], "y2": _v["uy"], "color": MATH_COLORS["red"][_shade]},
-        {"x1": _v["ux"], "y1": _v["uy"], "x2": _v["ux"] + _v["vx"], "y2": _v["uy"] + _v["vy"], "color": MATH_COLORS["blue"][_shade]},
-        {"x1": 0, "y1": 0, "x2": _v["ux"] + _v["vx"], "y2": _v["uy"] + _v["vy"], "color": MATH_COLORS["green"][_shade]},
+        {"x2": _u[0], "y2": _u[1], "color": "red", "label": "u"},
+        {"x2": _vv[0], "y2": _vv[1], "color": "blue", "label": "v"},
+        {"x2": _w[0], "y2": _w[1], "color": "green", "label": "w"},
+    ]
+    _ghosts = [
+        {"x1": _u[0], "y1": _u[1], "x2": _w[0], "y2": _w[1], "color": "blue"},
+        {"x1": _vv[0], "y1": _vv[1], "x2": _w[0], "y2": _w[1], "color": "red"},
     ]
     _plot = ObservablePlot(
         """
-        Plot.plot({
-            x: { domain: [-6, 6], grid: true },
-            y: { domain: [-6, 6], grid: true },
+        // Each MATH_COLORS entry has a light and a dark shade. Use the theme
+        // dropdown's choice, or on "auto" the notebook's: marimo marks <body>
+        // with .dark or .light. The chart picks it up whenever it redraws.
+        const body = document.body.classList;
+        const dark = theme === "dark" || (theme === "auto" && (body.contains("dark")
+            || (!body.contains("light") && matchMedia("(prefers-color-scheme: dark)").matches)));
+        const color = (d) => palette[d.color][dark ? "dark" : "light"];
+        // Filled arrowheads like FormulaDAG's (twice as long as half-wide),
+        // sized in pixels. The tip sits 3.5px past the end of the line, where
+        // the head is exactly as wide as the stroke, so the line can't peek out.
+        const head = (color) => d3.create("svg:marker")
+            .attr("viewBox", "0 -6 14 12")
+            .attr("markerWidth", 14)
+            .attr("markerHeight", 12)
+            .attr("markerUnits", "userSpaceOnUse")
+            .attr("refX", 10.5)
+            .attr("orient", "auto")
+            .call((m) => m.append("path").attr("d", "M0,-6L14,0L0,6Z").attr("fill", color))
+            .node();
+        return Plot.plot({
+            width,
+            height,
+            inset: 8,
+            x: { domain: [-6, 6], ticks: 7, grid: true, label: null },
+            y: { domain: [-6, 6], ticks: 7, grid: true, label: null },
             color: { type: "identity" },
             marks: [
-                Plot.ruleY([0]),
-                Plot.ruleX([0]),
-                Plot.arrow(arrows, { x1: "x1", y1: "y1", x2: "x2", y2: "y2", stroke: "color", strokeWidth: 2.5 }),
+                Plot.ruleX([0], { strokeOpacity: 0.35 }),
+                Plot.ruleY([0], { strokeOpacity: 0.35 }),
+                Plot.link(ghosts, {
+                    x1: "x1", y1: "y1", x2: "x2", y2: "y2",
+                    stroke: color, strokeWidth: 2, strokeOpacity: 0.6, strokeDasharray: "6,5",
+                }),
+                Plot.link(arrows, {
+                    x1: 0, y1: 0, x2: "x2", y2: "y2",
+                    stroke: color, strokeWidth: 3, markerEnd: head,
+                }),
+                Plot.dot([0], { x: 0, y: 0, r: 3.5, fill: "currentColor" }),
+                Plot.text(arrows, {
+                    x: "x2", y: "y2", text: "label", fill: color,
+                    dx: 10, dy: -10, fontSize: 18, fontStyle: "italic", fontFamily: "serif",
+                }),
             ],
         })
         """,
-        variables={"arrows": _arrows},
-        width=340,
-        height=340,
+        variables={
+            "arrows": _arrows,
+            "ghosts": _ghosts,
+            "palette": MATH_COLORS,
+            "theme": theme.value,
+        },
+        width=420,
+        height=420,
     )
     mo.vstack(
         [
@@ -422,7 +483,7 @@ def _(MATH_COLORS, ObservablePlot, mo, theme, vectors):
             mo.hstack(
                 [
                     _plot,
-                    mo.md("Drag the numbers: the red arrow is $\\vec{u}$, the blue one $\\vec{v}$ placed at its tip, and the green one their sum $\\vec{w}$."),
+                    mo.md("Drag the numbers: $\\vec{u}$ and $\\vec{v}$ start at the origin, the dashed copies close the parallelogram, and $\\vec{w}$ runs along its diagonal."),
                 ],
                 align="center",
                 gap=2,
@@ -430,7 +491,6 @@ def _(MATH_COLORS, ObservablePlot, mo, theme, vectors):
         ],
         gap=1,
     )
-    return
 
 
 if __name__ == "__main__":

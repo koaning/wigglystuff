@@ -2,13 +2,13 @@
 # requires-python = ">=3.10"
 # dependencies = [
 #     "marimo",
-#     "wigglystuff==0.6.2",
+#     "wigglystuff==0.6.3",
 # ]
 # ///
 
 import marimo
 
-__generated_with = "0.25.2"
+__generated_with = "0.26.0"
 app = marimo.App(width="medium")
 
 
@@ -42,7 +42,6 @@ def _(mo):
 
     Hover a formula to highlight what it depends on and what depends on it.
     """)
-    return
 
 
 @app.cell
@@ -62,7 +61,6 @@ def _(FormulaDAG, mo):
         )
     )
     stats
-    return
 
 
 @app.cell(hide_code=True)
@@ -88,7 +86,6 @@ def _(mo):
     place that number appears. `\note{name}{...}` adds the
     plain-language notes. Click a formula to select it.
     """)
-    return
 
 
 @app.cell(expand_output=True)
@@ -185,7 +182,6 @@ def _(bs, mo):
         return text
 
     mo.md(" · ".join([_show("call", 2), _show("put", 2), _show("delta", 3)]))
-    return
 
 
 @app.cell
@@ -197,7 +193,6 @@ def _(bs, mo):
         if _name
         else "_Click a formula above to select it._"
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -211,7 +206,6 @@ def _(mo):
     inverse reuses the entries in its own `pmatrix`. Drag `d` toward `0.5` and
     watch the determinant pass through zero, where the inverse stops existing.
     """)
-    return
 
 
 @app.cell
@@ -261,7 +255,6 @@ def _(FormulaDAG, mo):
         )
     )
     matrix
-    return
 
 
 @app.cell(hide_code=True)
@@ -282,10 +275,9 @@ def _(mo):
     Drag `θ` and watch the range peak near 45°. Turn `φ` around to see the
     drift swing from side to side.
     """)
-    return
 
 
-@app.cell
+@app.cell(expand_output=True)
 def _(FormulaDAG, mo):
     from math import cos, radians, sin
 
@@ -389,7 +381,6 @@ def _(mo):
     orange line is the peak height `H`. The numbers live in the DAG. While you
     drag a number, the throw from before the drag stays as a dashed ghost.
     """)
-    return
 
 
 @app.cell
@@ -671,7 +662,6 @@ def _(projectile, throw):
     _now = _state(projectile.outputs, projectile.values)
     _was = _state(projectile.committed_outputs, projectile.committed_values)
     throw.data = {"now": _now, "was": _was if projectile.dragging and _was != _now else None}
-    return
 
 
 @app.cell(hide_code=True)
@@ -686,7 +676,6 @@ def _(mo):
     $\hat{y}_i$ is blue and $r_i$ orange), so pick other colors for the
     inputs: here $x_i$ is red and $y_i$ green.
     """)
-    return
 
 
 @app.cell
@@ -712,7 +701,6 @@ def _(FormulaDAG):
         },
         notes={"data": r"the measured pairs $(\red{x_i}, \green{y_i})$"},
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -726,7 +714,6 @@ def _(mo):
     to disk. The page renders the DAG statically: no dragging, editing,
     hovering or selecting.
     """)
-    return
 
 
 @app.cell
@@ -736,7 +723,6 @@ def _(bs, mo):
     page = bs.widget.to_html(title="Black–Scholes")
     mo.download(page.encode("utf-8"), "black_scholes_dag.html")
     mo.md(f"Exported {len(page):,} bytes of self-contained HTML.")
-    return
 
 
 if __name__ == "__main__":
