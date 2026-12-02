@@ -26,7 +26,7 @@ def _():
 @app.cell(hide_code=True)
 def _(mo):
     theme = mo.ui.dropdown(
-        options=["auto", "light", "dark"], value="light", label="Widget theme"
+        options=["auto", "light", "dark"], value="auto", label="Widget theme"
     )
     mo.vstack(
         [
@@ -405,27 +405,31 @@ def _(theme):
     theme
 
 
-@app.cell(hide_code=True)
+@app.cell(hide_code=True, expand_output=True)
 def _(MATH_COLORS, ObservablePlot, mo, theme, vectors):
-    # The chart has no theme of its own, so follow the widget's dropdown.
-    _shade = "dark" if theme.value == "dark" else "light"
-    _red, _blue, _green = (MATH_COLORS[c][_shade] for c in ("red", "blue", "green"))
     _v = vectors.values
     _u = (_v["ux"], _v["uy"])
     _vv = (_v["vx"], _v["vy"])
     _w = (_u[0] + _vv[0], _u[1] + _vv[1])
     # Solid arrows from the origin; dashed copies close the parallelogram.
     _arrows = [
-        {"x2": _u[0], "y2": _u[1], "color": _red, "label": "u"},
-        {"x2": _vv[0], "y2": _vv[1], "color": _blue, "label": "v"},
-        {"x2": _w[0], "y2": _w[1], "color": _green, "label": "w"},
+        {"x2": _u[0], "y2": _u[1], "color": "red", "label": "u"},
+        {"x2": _vv[0], "y2": _vv[1], "color": "blue", "label": "v"},
+        {"x2": _w[0], "y2": _w[1], "color": "green", "label": "w"},
     ]
     _ghosts = [
-        {"x1": _u[0], "y1": _u[1], "x2": _w[0], "y2": _w[1], "color": _blue},
-        {"x1": _vv[0], "y1": _vv[1], "x2": _w[0], "y2": _w[1], "color": _red},
+        {"x1": _u[0], "y1": _u[1], "x2": _w[0], "y2": _w[1], "color": "blue"},
+        {"x1": _vv[0], "y1": _vv[1], "x2": _w[0], "y2": _w[1], "color": "red"},
     ]
     _plot = ObservablePlot(
         """
+        // Each MATH_COLORS entry has a light and a dark shade. Use the theme
+        // dropdown's choice, or on "auto" the notebook's: marimo marks <body>
+        // with .dark or .light. The chart picks it up whenever it redraws.
+        const body = document.body.classList;
+        const dark = theme === "dark" || (theme === "auto" && (body.contains("dark")
+            || (!body.contains("light") && matchMedia("(prefers-color-scheme: dark)").matches)));
+        const color = (d) => palette[d.color][dark ? "dark" : "light"];
         // Filled arrowheads like FormulaDAG's (twice as long as half-wide),
         // sized in pixels. The tip sits 3.5px past the end of the line, where
         // the head is exactly as wide as the stroke, so the line can't peek out.
@@ -450,21 +454,26 @@ def _(MATH_COLORS, ObservablePlot, mo, theme, vectors):
                 Plot.ruleY([0], { strokeOpacity: 0.35 }),
                 Plot.link(ghosts, {
                     x1: "x1", y1: "y1", x2: "x2", y2: "y2",
-                    stroke: "color", strokeWidth: 2, strokeOpacity: 0.6, strokeDasharray: "6,5",
+                    stroke: color, strokeWidth: 2, strokeOpacity: 0.6, strokeDasharray: "6,5",
                 }),
                 Plot.link(arrows, {
                     x1: 0, y1: 0, x2: "x2", y2: "y2",
-                    stroke: "color", strokeWidth: 3, markerEnd: head,
+                    stroke: color, strokeWidth: 3, markerEnd: head,
                 }),
                 Plot.dot([0], { x: 0, y: 0, r: 3.5, fill: "currentColor" }),
                 Plot.text(arrows, {
-                    x: "x2", y: "y2", text: "label", fill: "color",
+                    x: "x2", y: "y2", text: "label", fill: color,
                     dx: 10, dy: -10, fontSize: 18, fontStyle: "italic", fontFamily: "serif",
                 }),
             ],
         })
         """,
-        variables={"arrows": _arrows, "ghosts": _ghosts},
+        variables={
+            "arrows": _arrows,
+            "ghosts": _ghosts,
+            "palette": MATH_COLORS,
+            "theme": theme.value,
+        },
         width=420,
         height=420,
     )
