@@ -2,7 +2,7 @@
 # requires-python = ">=3.10"
 # dependencies = [
 #     "marimo",
-#     "wigglystuff==0.6.2",
+#     "wigglystuff==0.6.3",
 # ]
 # ///
 

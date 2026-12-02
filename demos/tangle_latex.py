@@ -2,13 +2,13 @@
 # requires-python = ">=3.11"
 # dependencies = [
 #     "marimo>=0.23.3",
-#     "wigglystuff==0.6.2",
+#     "wigglystuff==0.6.3",
 # ]
 # ///
 
 import marimo
 
-__generated_with = "0.25.2"
+__generated_with = "0.26.0"
 app = marimo.App()
 
 
@@ -121,7 +121,6 @@ def _(ObservablePlot, mo, numbers):
         align="center",
         gap=2,
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -214,7 +213,6 @@ def _(ObservablePlot, math, mo, symbols):
         align="center",
         gap=2,
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -227,7 +225,6 @@ def _(mo):
     from before the drag. When you let go, the two match again. Drag a number
     below and watch the rows split.
     """)
-    return
 
 
 @app.cell
@@ -259,7 +256,6 @@ def _(line, mo):
         ],
         gap=1,
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -272,7 +268,6 @@ def _(mo):
     draggable number. Drag the entries to warp the unit square; it turns red
     when the determinant goes negative and the square flips over.
     """)
-    return
 
 
 @app.cell
@@ -346,7 +341,6 @@ def _(ObservablePlot, mo, transform):
         align="center",
         gap=2,
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -362,7 +356,6 @@ def _(mo):
     symbol they belong to. Below, $\vec{u}$ is red, $\vec{v}$ blue and their sum
     $\vec{w}$ green, in the formula, the numbers and the chart.
     """)
-    return
 
 
 @app.cell
@@ -387,6 +380,11 @@ def _(MATH_COLORS, TangleLatex, mo, theme):
         )
     )
     return (vectors,)
+
+
+@app.cell
+def _(theme):
+    theme
 
 
 @app.cell(hide_code=True)
@@ -430,7 +428,6 @@ def _(MATH_COLORS, ObservablePlot, mo, theme, vectors):
         ],
         gap=1,
     )
-    return
 
 
 if __name__ == "__main__":
