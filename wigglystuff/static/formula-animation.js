@@ -1,6 +1,5 @@
-const KATEX_VERSION = "0.16.11";
-const KATEX_MODULE_URL = `https://cdn.jsdelivr.net/npm/katex@${KATEX_VERSION}/dist/katex.mjs`;
-const KATEX_CSS_URL = `https://cdn.jsdelivr.net/npm/katex@${KATEX_VERSION}/dist/katex.min.css`;
+const KATEX_MODULE_URL = "https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.mjs";
+const KATEX_CSS_URL = "https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.css";
 
 // Shared math palette: \red{...} \orange{...} \green{...} \blue{...} \purple{...}
 // wrap part of a formula in a wiggly-math-* class; the CSS picks the light or
@@ -55,7 +54,7 @@ async function render({ model, el }) {
     const module = await loadKatex();
     katex = module.default || module;
   } catch (error) {
-    const message = `Unable to load KaTeX ${KATEX_VERSION}: ${String(error)}`;
+    const message = `Unable to load latest KaTeX: ${String(error)}`;
     el.textContent = message;
     model.set("error", message);
     model.save_changes();
